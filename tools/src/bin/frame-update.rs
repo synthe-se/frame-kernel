@@ -108,8 +108,10 @@ fn run() -> Result<String, String> {
     stage(&agent, &base, &manifest, &dir)?;
     seal(&dir, &manifest_bytes, &signature)?;
     slot_command(&["offer", &slot])?;
+    // asked and not waited for: this unit ends by itself, said and well, before the restart's
+    // stop reaches it (waited for, it was killed and the journal called the update failed)
     Command::new("systemctl")
-        .arg("reboot")
+        .args(["reboot", "--no-block"])
         .status()
         .map_err(|e| e.to_string())?;
     Ok(format!(
